@@ -1,0 +1,321 @@
+import React, { useState } from "react";
+
+// Sample saree images & colors (Add your full catalog here)
+const sarees = [
+  {
+    id: 1,
+    name: "Royal Red Banarasi Saree",
+    baseImage: "https://i.ibb.co/8xJ4bP3/saree-red.jpg", 
+    colors: [
+      { name: "Royal Red", image: "https://i.ibb.co/8xJ4bP3/saree-red.jpg" },
+      { name: "Emerald Green", image: "https://i.ibb.co/MDPLywX/saree-green.jpg" },
+      { name: "Royal Blue", image: "https://i.ibb.co/VSXnc0y/saree-blue.jpg" },
+      { name: "Gold", image: "https://i.ibb.co/LJGp7Mt/saree-gold.jpg" },
+    ],
+    price: 12000,
+  },
+  {
+    id: 2,
+    name: "Elegant Pink Silk Saree",
+    baseImage: "https://i.ibb.co/nR5FLFt/saree-pink.jpg",
+    colors: [
+      { name: "Soft Pink", image: "https://i.ibb.co/nR5FLFt/saree-pink.jpg" },
+      { name: "Purple", image: "https://i.ibb.co/rm35JXj/saree-purple.jpg" },
+      { name: "peach", image: "https://i.ibb.co/J7gpYVT/saree-peach.jpg" },
+    ],
+    price: 10000,
+  },
+  // Continue adding your sarees here (total 100-200+)
+];
+
+const App = () => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedSaree, setSelectedSaree] = useState(null);
+  const [selectedColor, setSelectedColor] = useState(null);
+
+  // Handler to open modal & set selected saree
+  const openModal = (saree) => {
+    setSelectedSaree(saree);
+    setSelectedColor(saree.colors[0]);
+    setModalOpen(true);
+  };
+
+  // Close modal
+  const closeModal = () => {
+    setModalOpen(false);
+    setSelectedSaree(null);
+    setSelectedColor(null);
+  };
+
+  // Handle color change
+  const changeColor = (color) => {
+    setSelectedColor(color);
+  };
+
+  return (
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Lora&family=Playfair+Display&display=swap');
+
+        body {
+          margin: 0; background-color: #000;
+          color: #D4AF37;
+          font-family: 'Lora', serif;
+          overflow-x: hidden;
+        }
+        header {
+          font-family: 'Playfair Display', serif;
+          text-align: center;
+          padding: 40px 20px 20px;
+          font-size: 3rem;
+          font-weight: 900;
+          letter-spacing: 1.5px;
+          text-shadow: 0 0 10px #D4AF37;
+        }
+        .subtitle {
+          font-size: 1.3rem;
+          font-weight: 400;
+          color: #fff;
+          opacity: 0.8;
+          margin-bottom: 40px;
+          font-family: 'Lora', serif;
+        }
+        .gallery {
+          max-width: 1200px;
+          margin: auto;
+          display: grid;
+          gap: 30px;
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          padding: 0 20px 80px;
+        }
+        .saree-card {
+          background: #111;
+          border-radius: 15px;
+          box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5);
+          cursor: pointer;
+          overflow: hidden;
+          transition: transform 0.3s ease;
+          display: flex;
+          flex-direction: column;
+        }
+        .saree-card:hover {
+          transform: translateY(-10px);
+          box-shadow: 0 15px 40px rgba(212, 175, 55, 0.9);
+        }
+        .saree-img {
+          width: 100%;
+          height: 350px;
+          object-fit: cover;
+          border-bottom: 2px solid #D4AF37;
+        }
+        .saree-info {
+          padding: 18px 15px;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+        .saree-name {
+          font-family: 'Playfair Display', serif;
+          font-size: 1.3rem;
+          margin-bottom: 6px;
+          font-weight: 700;
+          color: #D4AF37;
+        }
+        .saree-price {
+          font-weight: 600;
+          font-size: 1.1rem;
+          opacity: 0.85;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+          position: fixed;
+          top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(0,0,0,0.8);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          z-index: 999;
+          padding: 20px;
+          overflow-y: auto;
+        }
+
+        .modal-content {
+          background: #111;
+          border-radius: 15px;
+          max-width: 550px;
+          width: 100%;
+          box-shadow: 0 15px 40px rgba(212, 175, 55, 0.9);
+          padding: 30px;
+          position: relative;
+          color: #D4AF37;
+          font-family: 'Lora', serif;
+        }
+
+        .modal-close {
+          position: absolute;
+          top: 20px;
+          right: 25px;
+          font-size: 2rem;
+          color: #D4AF37;
+          cursor: pointer;
+          font-weight: 900;
+          line-height: 1;
+        }
+
+        .modal-img {
+          width: 100%;
+          border-radius: 15px;
+          margin-bottom: 20px;
+          height: 350px;
+          object-fit: cover;
+          border: 2px solid #D4AF37;
+        }
+
+        .color-options {
+          display: flex;
+          gap: 15px;
+          margin-bottom: 25px;
+          flex-wrap: wrap;
+        }
+        .color-circle {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          border: 2px solid transparent;
+          cursor: pointer;
+          transition: border-color 0.3s;
+          box-shadow: 0 0 8px rgba(212,175,55,0.6);
+          flex-shrink: 0;
+        }
+        .color-circle.selected {
+          border-color: #D4AF37;
+        }
+
+        /* Add to Cart Button */
+        .btn-premium-add {
+          background-color: #D4AF37;
+          color: #000;
+          padding: 14px 40px;
+          font-weight: 700;
+          font-size: 1.3rem;
+          border-radius: 50px;
+          border: none;
+          cursor: pointer;
+          box-shadow: 0 8px 30px rgba(212, 175, 55, 0.8);
+          transition: background-color 0.3s ease, box-shadow 0.3s ease;
+          width: 100%;
+          display: block;
+          text-align: center;
+        }
+        .btn-premium-add:hover {
+          background-color: #b38e10;
+          box-shadow: 0 10px 38px rgba(179, 142, 16, 1);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+          .saree-img, .modal-img {
+            height: 280px;
+          }
+          header {
+            font-size: 2.2rem;
+          }
+          .saree-name {
+            font-size: 1.1rem;
+          }
+          .btn-premium-add {
+            font-size: 1.1rem;
+            padding: 12px 0;
+          }
+        }
+      `}</style>
+
+      <header>Economers Sadi Business</header>
+      <p className="subtitle">
+        The Art of Living Well — Curated experiences for those who appreciate the finer things in life.
+      </p>
+
+      <div className="gallery">
+        {sarees.map((saree) => (
+          <div
+            key={saree.id}
+            className="saree-card"
+            onClick={() => openModal(saree)}
+            role="button"
+            tabIndex={0}
+            aria-label={`View details of saree: ${saree.name}`}
+            onKeyDown={(e) => { if(e.key === "Enter") openModal(saree); }}
+          >
+            <img
+              src={saree.baseImage}
+              alt={saree.name}
+              className="saree-img"
+              loading="lazy"
+            />
+            <div className="saree-info">
+              <div className="saree-name">{saree.name}</div>
+              <div className="saree-price">₹ {saree.price.toLocaleString()}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Modal */}
+      {modalOpen && selectedSaree && selectedColor && (
+        <div className="modal-overlay" onClick={closeModal} role="dialog" aria-modal="true">
+          <div
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+            tabIndex={-1}
+            aria-labelledby="modal-title"
+          >
+            <div className="modal-close" onClick={closeModal} aria-label="Close modal">&times;</div>
+            <img
+              src={selectedColor.image}
+              alt={`${selectedSaree.name} - ${selectedColor.name}`}
+              className="modal-img"
+              loading="lazy"
+            />
+            <h2
+              id="modal-title"
+              style={{ fontFamily: "'Playfair Display', serif", fontWeight: '900', color: '#D4AF37', fontSize: '2rem', marginBottom: '20px' }}
+            >
+              {selectedSaree.name}
+            </h2>
+
+            <div style={{ marginBottom: "15px", fontWeight: "600" }}>
+              Select Color:
+            </div>
+
+            <div className="color-options">
+              {selectedSaree.colors.map((color, idx) => (
+                <div
+                  key={idx}
+                  className={`color-circle ${selectedColor.name === color.name ? 'selected' : ''}`}
+                  onClick={() => changeColor(color)}
+                  title={color.name}
+                  style={{ backgroundImage: `url(${color.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Select color ${color.name}`}
+                  onKeyDown={(e) => { if(e.key === "Enter") changeColor(color); }}
+                />
+              ))}
+            </div>
+
+            <button
+              className="btn-premium-add"
+              onClick={() => alert(`Thank you for adding ${selectedSaree.name} (${selectedColor.name}) to cart!\nPlease contact +91 7080806187 to complete your purchase.`)}
+            >
+              Premium Add to Cart - ₹ {selectedSaree.price.toLocaleString()}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default App;
